@@ -1,0 +1,150 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package functions {
+    interface MathFunction {
+        +compute(x: double): double
+    }
+}
+
+package functions.trigonometric {
+    class Sin {
+        -epsValue: BigDecimal
+        -processThreshold: double
+        +Sin(eps: double)
+        +compute(x: double): double
+        -calculateSinBySeries(xValue: BigDecimal): BigDecimal
+        -normalizeAngle(x: double): double
+        -processSpecialValue(x: double): Double
+    }
+
+    class Cos {
+        -sin: MathFunction
+        +Cos(sin: MathFunction)
+        +compute(x: double): double
+    }
+
+    class Tg {
+        -ZERO_THRESHOLD: double
+        -sin: MathFunction
+        -cos: MathFunction
+        +Tg(sin: MathFunction, cos: MathFunction)
+        +compute(x: double): double
+    }
+
+    class Ctg {
+        -ZERO_THRESHOLD: double
+        -sin: MathFunction
+        -cos: MathFunction
+        +Ctg(sin: MathFunction, cos: MathFunction)
+        +compute(x: double): double
+    }
+
+    class Sec {
+        -ZERO_THRESHOLD: double
+        -cos: MathFunction
+        +Sec(cos: MathFunction)
+        +compute(x: double): double
+    }
+
+    class Csc {
+        -ZERO_THRESHOLD: double
+        -sin: MathFunction
+        +Csc(sin: MathFunction)
+        +compute(x: double): double
+    }
+}
+
+package functions.logarithmic {
+    class Ln {
+        -MC: MathContext
+        -TWO: BigDecimal
+        -epsValue: BigDecimal
+        +Ln(eps: double)
+        +compute(x: double): double
+    }
+
+    class Log {
+        -ln: MathFunction
+        -base: double
+        +Log(ln: MathFunction, base: double)
+        +compute(x: double): double
+    }
+}
+
+package functions.system {
+    class SystemFunction {
+        -sin: MathFunction
+        -cos: MathFunction
+        -tg: MathFunction
+        -ctg: MathFunction
+        -sec: MathFunction
+        -csc: MathFunction
+        -ln: MathFunction
+        -log3: MathFunction
+        -log5: MathFunction
+        -log10: MathFunction
+        +SystemFunction(sin: MathFunction, cos: MathFunction, tg: MathFunction, ctg: MathFunction, sec: MathFunction, csc: MathFunction, ln: MathFunction, log3: MathFunction, log5: MathFunction, log10: MathFunction)
+        +compute(x: double): double
+    }
+}
+
+package functions.util {
+    class CsvExporter {
+        -DEFAULT_DELIMITER: String
+        +export(f: MathFunction, from: double, to: double, step: double, file: String): void
+        +export(f: MathFunction, from: double, to: double, step: double, delimiter: String, file: String): void
+        -validateArguments(f: MathFunction, step: double, delimiter: String, file: String): void
+        -createParentDirectories(path: Path): void
+    }
+}
+
+class Main {
+    -REPORTS_DIR: String
+    +main(args: String[]): void
+    -exportReport(function: MathFunction, from: double, to: double, step: double, fileName: String): void
+}
+
+MathFunction <|.. Sin
+MathFunction <|.. Cos
+MathFunction <|.. Tg
+MathFunction <|.. Ctg
+MathFunction <|.. Sec
+MathFunction <|.. Csc
+MathFunction <|.. Ln
+MathFunction <|.. Log
+MathFunction <|.. SystemFunction
+
+Cos o-- MathFunction : sin
+Tg o-- MathFunction : sin
+Tg o-- MathFunction : cos
+Ctg o-- MathFunction : sin
+Ctg o-- MathFunction : cos
+Sec o-- MathFunction : cos
+Csc o-- MathFunction : sin
+Log o-- MathFunction : ln
+
+SystemFunction o-- MathFunction : sin
+SystemFunction o-- MathFunction : cos
+SystemFunction o-- MathFunction : tg
+SystemFunction o-- MathFunction : ctg
+SystemFunction o-- MathFunction : sec
+SystemFunction o-- MathFunction : csc
+SystemFunction o-- MathFunction : ln
+SystemFunction o-- MathFunction : log3
+SystemFunction o-- MathFunction : log5
+SystemFunction o-- MathFunction : log10
+
+CsvExporter ..> MathFunction : exports
+Main ..> Sin : creates
+Main ..> Cos : creates
+Main ..> Tg : creates
+Main ..> Ctg : creates
+Main ..> Sec : creates
+Main ..> Csc : creates
+Main ..> Ln : creates
+Main ..> Log : creates
+Main ..> SystemFunction : creates
+Main ..> CsvExporter : uses
+@enduml
